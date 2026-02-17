@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "index.html": {
+      "headers": {
+        "cache-control": "s-maxage=86400"
+      }
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Fun Finder - What Should We Do Today?</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .header p {
+            margin: 0;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .filters {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .filter-select, .filter-input {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-select:focus, .filter-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .find-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        .find-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            padding: 30px;
+        }
+        
+        .activity-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .activity-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .activity-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .activity-emoji {
+            font-size: 1.5em;
+        }
+        
+        .activity-details {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .activity-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .tag {
+            background: #e8f5e8;
+            color: #2d5a2d;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        .tag.indoor { background: #e3f2fd; color: #1565c0; }
+        .tag.outdoor { background: #e8f5e8; color: #2d5a2d; }
+        .tag.free { background: #fff3e0; color: #e65100; }
+        .tag.paid { background: #fce4ec; color: #c2185b; }
+        
+        .activity-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .cost-badge {
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .cost-badge.free { background: #e8f5e8; color: #2d5a2d; }
+        .cost-badge.low { background: #fff3e0; color: #e65100; }
+        .cost-badge.medium { background: #fce4ec; color: #c2185b; }
+        .cost-badge.high { background: #ffebee; color: #d32f2f; }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .weather-info {
+            background: linear-gradient(45deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 15px 20px;
+            margin: -30px -30px 30px -30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .activity-meta {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎈 Family Fun Finder</h1>
+            <p>"What should we do today?" - Solved!</p>
+        </div>
+
+        <div class="filters">
+            <div class="weather-info">
+                <div>
+                    <span id="weatherIcon">☀️</span>
+                    <span id="weatherText">Sunny, 72°F</span>
+                </div>
+                <div id="weatherLocation">McKinney, TX</div>
+            </div>
+
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label class="filter-label">Ages</label>
+                    <select id="ageFilter" class="filter-select">
+                        <option value="">All ages</option>
+                        <option value="toddler">Toddler (2-4)</option>
+                        <option value="preschool">Preschool (3-5)</option>
+                        <option value="elementary">Elementary (6-10)</option>
+                        <option value="tween">Tween (11-13)</option>
+                        <option value="teen">Teen (14+)</option>
+                        <option value="family">Whole family</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Budget</label>
+                    <select id="budgetFilter" class="filter-select">
+                        <option value="">Any budget</option>
+                        <option value="free">Free</option>
+                        <option value="low">Under $25</option>
+                        <option value="medium">$25-75</option>
+                        <option value="high">$75+</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Duration</label>
+                    <select id="durationFilter" class="filter-select">
+                        <option value="">Any duration</option>
+                        <option value="short">30 min - 1 hour</option>
+                        <option value="medium">1-3 hours</option>
+                        <option value="long">3+ hours</option>
+                        <option value="fullday">All day</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Location</label>
+                    <select id="locationFilter" class="filter-select">
+                        <option value="">Anywhere</option>
+                        <option value="home">At home</option>
+                        <option value="neighborhood">Neighborhood</option>
+                        <option value="city">Around town</option>
+                        <option value="trip">Day trip</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="find-button" onclick="findActivities()">
+                🔍 Find Fun Activities
+            </button>
+        </div>
+
+        <div class="results">
+            <div id="activityResults" class="loading">
+                Click "Find Fun Activities" to discover what to do today! 🎉
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample activity database
+        const activities = [
+            {
+                title: "Playground Adventure",
+                emoji: "🏰",
+                description: "Let the kids burn energy at the local playground while parents relax on benches.",
+                location: "neighborhood",
+                ages: ["toddler", "preschool", "elementary"],
+                budget: "free",
+                duration: "medium",
+                tags: ["outdoor", "free", "active"],
+                weather: ["sunny", "partly-cloudy"],
+                cost: "Free",
+                time: "1-2 hours"
+            },
+            {
+                title: "Movie Theater",
+                emoji: "🎬",
+                description: "Catch the latest family-friendly movie with popcorn and drinks.",
+                location: "city",
+                ages: ["preschool", "elementary", "tween", "teen", "family"],
+                budget: "medium",
+                duration: "medium",
+                tags: ["indoor", "paid", "entertainment"],
+                weather: ["rainy", "cold", "hot"],
+                cost: "$40-60",
+                time: "2-3 hours"
+            },
+            {
+                title: "Baking Together",
+                emoji: "🍪",
+                description: "Whip up some cookies or cupcakes. Kids love measuring and mixing!",
+                location: "home",
+                ages: ["toddler", "preschool", "elementary", "tween"],
+                budget: "low",
+                duration: "medium",
+                tags: ["indoor", "creative", "food"],
+                weather: ["rainy", "cold", "hot"],
+                cost: "$10-20",
+                time: "1-2 hours"
+            },
+            {
+                title: "Nature Hike",
+                emoji: "🥾",
+                description: "Explore local trails, look for wildlife, and enjoy fresh air together.",
+                location: "city",
+                ages: ["elementary", "tween", "teen", "family"],
+                budget: "free",
+                duration: "long",
+                tags: ["outdoor", "free", "educational"],
+                weather: ["sunny", "partly-cloudy"],
+                cost: "Free",
+                time: "2-4 hours"
+            },
+            {
+                title: "Museum Visit",
+                emoji: "🦖",
+                description: "Discover science, history, or art at interactive museums designed for families.",
+                location: "city",
+                ages: ["preschool", "elementary", "tween", "teen", "family"],
+                budget: "medium",
+                duration: "long",
+                tags: ["indoor", "educational", "paid"],
+                weather: ["rainy", "cold", "hot"],
+                cost: "$30-50",
+                time: "2-4 hours"
+            },
+            {
+                title: "Backyard Camping",
+                emoji: "⛺",
+                description: "Set up a tent in your backyard for a mini adventure without leaving home.",
+                location: "home",
+                ages: ["elementary", "tween"],
+                budget: "free",
+                duration: "fullday",
+                tags: ["outdoor", "adventure", "free"],
+                weather: ["sunny", "partly-cloudy"],
+                cost: "Free",
+                time: "Evening/overnight"
+            },
+            {
+                title: "Art & Craft Time",
+                emoji: "🎨",
+                description: "Create masterpieces with paint, markers, glue, and whatever craft supplies you have.",
+                location: "home",
+                ages: ["toddler", "preschool", "elementary"],
+                budget: "low",
+                duration: "medium",
+                tags: ["indoor", "creative", "messy"],
+                weather: ["rainy", "cold", "hot"],
+                cost: "$5-15",
+                time: "1-2 hours"
+            },
+            {
+                title: "Swimming Pool",
+                emoji: "🏊",
+                description: "Cool off at the community pool or water park for active family fun.",
+                location: "city",
+                ages: ["toddler", "preschool", "elementary", "tween", "teen", "family"],
+                budget: "low",
+                duration: "long",
+                tags: ["outdoor", "active", "water"],
+                weather: ["sunny", "hot"],
+                cost: "$15-30",
+                time: "2-4 hours"
+            },
+            {
+                title: "Library Story Time",
+                emoji: "📚",
+                description: "Enjoy free story sessions, book browsing, and quiet educational time.",
+                location: "city",
+                ages: ["toddler", "preschool", "elementary"],
+                budget: "free",
+                duration: "short",
+                tags: ["indoor", "educational", "free"],
+                weather: ["rainy", "cold", "hot"],
+                cost: "Free",
+                time: "30-60 minutes"
+            },
+            {
+                title: "Mini Golf",
+                emoji: "⛳",
+                description: "Fun competitive activity that works for all skill levels and ages.",
+                location: "city",
+                ages: ["elementary", "tween", "teen", "family"],
+                budget: "medium",
+                duration: "medium",
+                tags: ["outdoor", "competitive", "paid"],
+                weather: ["sunny", "partly-cloudy"],
+                cost: "$25-40",
+                time: "1-2 hours"
+            },
+            {
+                title: "Board Game Marathon",
+                emoji: "🎲",
+                description: "Break out the board games for screen-free family competition and bonding.",
+                location: "home",
+                ages: ["elementary", "tween", "teen", "family"],
+                budget: "free",
+                duration: "long",
+                tags: ["indoor", "competitive", "free"],
+                weather: ["rainy", "cold", "hot"],
+                cost: "Free",
+                time: "2+ hours"
+            },
+            {
+                title: "Farmers Market",
+                emoji: "🥕",
+                description: "Browse local produce, sample foods, and support community vendors together.",
+                location: "city",
+                ages: ["toddler", "preschool", "elementary", "tween", "family"],
+                budget: "medium",
+                duration: "medium",
+                tags: ["outdoor", "educational", "food"],
+                weather: ["sunny", "partly-cloudy"],
+                cost: "$20-50",
+                time: "1-2 hours"
+            }
+        ];
+
+        // Simple weather simulation
+        function updateWeather() {
+            const weather = {
+                condition: "sunny",
+                temp: 72,
+                icon: "☀️",
+                location: "McKinney, TX"
+            };
+            
+            document.getElementById('weatherIcon').textContent = weather.icon;
+            document.getElementById('weatherText').textContent = `${weather.condition}, ${weather.temp}°F`;
+            document.getElementById('weatherLocation').textContent = weather.location;
+        }
+
+        function findActivities() {
+            const age = document.getElementById('ageFilter').value;
+            const budget = document.getElementById('budgetFilter').value;
+            const duration = document.getElementById('durationFilter').value;
+            const location = document.getElementById('locationFilter').value;
+
+            let filtered = activities.filter(activity => {
+                const ageMatch = !age || activity.ages.includes(age) || activity.ages.includes('family');
+                const budgetMatch = !budget || activity.budget === budget;
+                const durationMatch = !duration || activity.duration === duration;
+                const locationMatch = !location || activity.location === location;
+                
+                return ageMatch && budgetMatch && durationMatch && locationMatch;
+            });
+
+            // Shuffle results for variety
+            filtered = shuffleArray(filtered);
+
+            renderResults(filtered);
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function renderResults(activities) {
+            const container = document.getElementById('activityResults');
+            
+            if (activities.length === 0) {
+                container.innerHTML = `
+                    <div class="no-results">
+                        <h3>🤔 No activities found</h3>
+                        <p>Try adjusting your filters to see more options!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = activities.slice(0, 6).map(activity => `
+                <div class="activity-card" onclick="selectActivity('${activity.title}')">
+                    <div class="activity-title">
+                        <span class="activity-emoji">${activity.emoji}</span>
+                        ${activity.title}
+                    </div>
+                    <div class="activity-details">
+                        ${activity.description}
+                    </div>
+                    <div class="activity-tags">
+                        ${activity.tags.map(tag => 
+                            `<span class="tag ${tag}">${tag}</span>`
+                        ).join('')}
+                    </div>
+                    <div class="activity-meta">
+                        <span>📍 ${formatLocation(activity.location)} • ⏱️ ${activity.time}</span>
+                        <span class="cost-badge ${activity.budget}">${activity.cost}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatLocation(location) {
+            const locations = {
+                home: 'At home',
+                neighborhood: 'Neighborhood',
+                city: 'Around town',
+                trip: 'Day trip'
+            };
+            return locations[location] || location;
+        }
+
+        function selectActivity(title) {
+            alert(`Great choice! "${title}" sounds perfect for today. Have fun! 🎉`);
+        }
+
+        // Initialize
+        updateWeather();
+        
+        // Show some default activities
+        renderResults(shuffleArray(activities).slice(0, 4));
+    </script>
+</body>
+</html>
